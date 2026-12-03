@@ -104,3 +104,11 @@ Animal* animal_ouvrir(FILE* fichier) {
     animal_lu->est_disponible = dispo;
     return animal_lu;
 }
+
+double** allouer_tableau_nourriture(int nb_mois, int nb_jours) {
+
+}
+
+void liberer_tableau_nourriture(double** tab) {
+
+}
