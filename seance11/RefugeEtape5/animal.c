@@ -3,6 +3,10 @@
 //
 #include "animal.h"
 
+//Déclaration des fonctions privées
+static double** allouer_tableau_nourriture(int nb_mois, int nb_jours);
+static void liberer_tableau_nourriture(double** tab, int nb_mois);
+
 //Constructeur: créer un animal de façon dynamique
 Animal* animal_creer(int id, const char* nom) {
     Animal* nouv_animal = NULL;
@@ -26,12 +30,19 @@ Animal* animal_creer(int id, const char* nom) {
     nouv_animal->poids = 0;
     nouv_animal->est_disponible = 0;
 
+    nouv_animal->nourriture = allouer_tableau_nourriture(12, 31);
+    if (nouv_animal->nourriture == NULL) {
+        animal_liberer(nouv_animal);
+        return NULL;
+    }
+
     return nouv_animal;
 }
 
 //Fonction destructeur
 void animal_liberer(Animal* animal) {
     free(animal->nom);
+    liberer_tableau_nourriture(animal->nourriture, 12);
     free(animal);
 }
 
@@ -105,10 +116,31 @@ Animal* animal_ouvrir(FILE* fichier) {
     return animal_lu;
 }
 
-double** allouer_tableau_nourriture(int nb_mois, int nb_jours) {
-
+static double** allouer_tableau_nourriture(int nb_mois, int nb_jours) {
+    double** tab = NULL;
+    tab = (double**)malloc(nb_mois * sizeof(double*));
+    if (tab==NULL) {
+        return NULL;
+    }
+    for (int i=0; i<nb_mois; i++) {
+        tab[i] = (double*)malloc(nb_jours * sizeof(double));
+        if (tab[i]==NULL) {
+            for (int j=0; j<i; j++) {
+                free(tab[j]);
+            }
+            free(tab);
+            return NULL;
+        }
+    }
+    return tab;
 }
 
-void liberer_tableau_nourriture(double** tab) {
-
+static void liberer_tableau_nourriture(double** tab, int nb_mois) {
+    if (tab == NULL) {
+        return ;
+    }
+    for (int i=0; i<nb_mois; i++) {
+        free(tab[i]);
+    }
+    free(tab);
 }
